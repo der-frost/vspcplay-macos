@@ -296,6 +296,28 @@ static struct option long_options[] = {
 	{0,0,0,0}
 };
 
+/* Returns 1 if the file starts with the SPC header and is large enough. */
+static int is_spc_file(const char *filename)
+{
+	char hdr[27];
+	long size;
+	FILE *f = fopen(filename, "rb");
+
+	if (!f) {
+		return 0;
+	}
+	if (fread(hdr, 1, sizeof(hdr), f) != sizeof(hdr) ||
+			memcmp(hdr, "SNES-SPC700 Sound File Data", sizeof(hdr)) != 0) {
+		fclose(f);
+		return 0;
+	}
+	fseek(f, 0, SEEK_END);
+	size = ftell(f);
+	fclose(f);
+
+	return size >= 0x10180; /* header + 64KB RAM + DSP registers */
+}
+
 int parse_args(int argc, char **argv)
 {
 	int res;
@@ -392,6 +414,20 @@ int parse_args(int argc, char **argv)
 
 	g_cfg_num_files = argc-optind;
 	g_cfg_playlist = &argv[optind];
+
+	/* Skip files that are not SPC files (e.g. info.txt when using dir/*),
+	 * they would otherwise crash the player. */
+	{
+		int n = 0;
+		for (i = 0; i < g_cfg_num_files; i++) {
+			if (is_spc_file(g_cfg_playlist[i])) {
+				g_cfg_playlist[n++] = g_cfg_playlist[i];
+			} else {
+				fprintf(stderr, "Skipping %s: not an SPC file\n", g_cfg_playlist[i]);
+			}
+		}
+		g_cfg_num_files = n;
+	}
 
 	return 0;
 }

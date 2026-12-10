@@ -6,7 +6,7 @@
 
 vspcplay is a visual player for SNES music files (`.spc`). It emulates the Super Nintendo sound chip (SPC700 + DSP), so the music sounds exactly like on the real console, with the original instruments.
 
-This repository is an unofficial **macOS build** of [vspcplay by Raphael Assenat](https://github.com/raphnet/vspcplay). The program code is unchanged; only a macOS build script, a double-click launcher and license files were added.
+This repository is an unofficial **macOS build** of [vspcplay by Raphael Assenat](https://github.com/raphnet/vspcplay). The program code is unchanged except for one small fix: files that are not SPC files (e.g. an `info.txt` from a soundtrack set) are now skipped instead of crashing the player. Added: a macOS build script, a double-click launcher and license files.
 
 ### Download
 
@@ -44,7 +44,7 @@ vspcplay contains code under the Snes9x license ([LICENSE-Snes9x.txt](LICENSE-Sn
 
 vspcplay ist ein grafischer Player für SNES-Musikdateien (`.spc`). Er emuliert den Soundchip des Super Nintendo (SPC700 + DSP), dadurch klingt die Musik genau wie auf der echten Konsole, mit den Original-Instrumenten.
 
-Dieses Repository ist ein inoffizieller **macOS-Build** von [vspcplay von Raphael Assenat](https://github.com/raphnet/vspcplay). Der Programmcode ist unverändert; hinzugekommen sind nur ein macOS-Build-Skript, ein Startskript zum Doppelklicken und Lizenzdateien.
+Dieses Repository ist ein inoffizieller **macOS-Build** von [vspcplay von Raphael Assenat](https://github.com/raphnet/vspcplay). Der Programmcode ist bis auf eine kleine Korrektur unverändert: Dateien, die keine SPC-Dateien sind (z. B. eine `info.txt` aus einem Soundtrack-Set), werden jetzt übersprungen, statt den Player abstürzen zu lassen. Hinzugekommen sind ein macOS-Build-Skript, ein Startskript zum Doppelklicken und Lizenzdateien.
 
 ### Download
 

@@ -9,7 +9,9 @@ Super Nintendo sound chip (SPC700 + DSP), so the music sounds like on the
 real console, with the original instruments.
 
 This is an unofficial macOS build of vspcplay by Raphael Assenat
-(https://github.com/raphnet/vspcplay). The program code is unchanged.
+(https://github.com/raphnet/vspcplay). The program code is unchanged
+except for one fix: files that are not SPC files (e.g. info.txt) are
+skipped instead of crashing the player.
 
 Requirements: Intel Mac with macOS 10.13 or newer. Apple Silicon Macs
 should run it through Rosetta 2 (untested). Nothing else needs to be
@@ -56,7 +58,9 @@ emuliert den Soundchip des Super Nintendo (SPC700 + DSP), dadurch klingt
 die Musik wie auf der echten Konsole, mit den Original-Instrumenten.
 
 Dies ist ein inoffizieller macOS-Build von vspcplay von Raphael Assenat
-(https://github.com/raphnet/vspcplay). Der Programmcode ist unverändert.
+(https://github.com/raphnet/vspcplay). Der Programmcode ist bis auf eine
+Korrektur unverändert: Dateien, die keine SPC-Dateien sind (z. B.
+info.txt), werden übersprungen, statt den Player abstürzen zu lassen.
 
 Voraussetzungen: Intel-Mac mit macOS 10.13 oder neuer. Auf Macs mit
 Apple-Chip sollte er über Rosetta 2 laufen (nicht getestet). Sonst muss
