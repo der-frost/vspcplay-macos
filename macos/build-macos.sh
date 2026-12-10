@@ -19,7 +19,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 VERSION_STR="$(sed -n 's/^VERSION_STR := //p' shared.mk)"
-PKG_VERSION="${PKG_VERSION:-${VERSION_STR}-macos1}"
+PKG_VERSION="${PKG_VERSION:-${VERSION_STR}-macos2}"
 WORK="$ROOT/build-macos"
 DIST_NAME="vspcplay-${PKG_VERSION}"
 DIST="$WORK/$DIST_NAME"
