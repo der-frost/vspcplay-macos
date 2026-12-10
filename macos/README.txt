@@ -36,7 +36,9 @@ Keys in the player window:
   ESC     quit
 
 From Terminal (more options):
-  ./vspcplay --echo --interpolation music/*.spc
+  ./vspcplay --echo --interpolation music/*
+      (just give the folder path: all SPC files in it are played,
+       other files like info.txt are skipped)
   ./vspcplay --echo --interpolation --waveout track.wav music/01.spc
   ./vspcplay --help
 Always add --echo and --interpolation: without them the SNES reverb and
@@ -85,7 +87,9 @@ Tasten im Player-Fenster:
   ESC     beenden
 
 Im Terminal (mehr Möglichkeiten):
-  ./vspcplay --echo --interpolation musik/*.spc
+  ./vspcplay --echo --interpolation musik/*
+      (einfach den Ordnerpfad angeben: alle SPC-Dateien darin werden
+       abgespielt, andere Dateien wie info.txt übersprungen)
   ./vspcplay --echo --interpolation --waveout lied.wav musik/01.spc
   ./vspcplay --help
 Immer --echo und --interpolation angeben: ohne sie fehlen der SNES-Hall

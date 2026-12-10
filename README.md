@@ -26,7 +26,7 @@ macOS blocks programs downloaded from the internet that are not signed by Apple.
 
 Keys: `N` / `P` next / previous track · `R` restart · `1`–`8` mute a channel · `0` all channels · `ESC` quit
 
-From Terminal: `./vspcplay --echo --interpolation music/*.spc` (`./vspcplay --help` lists all options). Always add `--echo` and `--interpolation`, otherwise the SNES reverb and sample smoothing are missing.
+From Terminal, just give the folder path: `./vspcplay --echo --interpolation music/*` plays every SPC file in the folder; other files (like an `info.txt`) are skipped. `./vspcplay --help` lists all options. Always add `--echo` and `--interpolation`, otherwise the SNES reverb and sample smoothing are missing.
 
 ### Building it yourself
 
@@ -64,7 +64,7 @@ macOS blockiert aus dem Internet geladene Programme, die nicht von Apple signier
 
 Tasten: `N` / `P` nächstes / vorheriges Lied · `R` neu starten · `1`–`8` Kanal stumm · `0` alle Kanäle · `ESC` beenden
 
-Im Terminal: `./vspcplay --echo --interpolation musik/*.spc` (`./vspcplay --help` zeigt alle Optionen). Immer `--echo` und `--interpolation` angeben, sonst fehlen der SNES-Hall und die Sample-Glättung.
+Im Terminal einfach den Ordnerpfad angeben: `./vspcplay --echo --interpolation musik/*` spielt alle SPC-Dateien im Ordner ab; andere Dateien (z. B. eine `info.txt`) werden übersprungen. `./vspcplay --help` zeigt alle Optionen. Immer `--echo` und `--interpolation` angeben, sonst fehlen der SNES-Hall und die Sample-Glättung.
 
 ### Selbst bauen
 
