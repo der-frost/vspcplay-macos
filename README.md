@@ -1,6 +1,83 @@
-# vspcplay, a visual spc player and optimisation tool
+# vspcplay – macOS build
 
 ![vspcplay screenshot](/screenshots/playing.png?raw=true "vspcplay")
+
+**English** · [Deutsch](#deutsch)
+
+vspcplay is a visual player for SNES music files (`.spc`). It emulates the Super Nintendo sound chip (SPC700 + DSP), so the music sounds exactly like on the real console, with the original instruments.
+
+This repository is an unofficial **macOS build** of [vspcplay by Raphael Assenat](https://github.com/raphnet/vspcplay). The program code is unchanged; only a macOS build script, a double-click launcher and license files were added.
+
+### Download
+
+Get the zip from the [Releases](../../releases) page. It contains everything needed, including the SDL2 library (`SDL2.framework`).
+
+- Intel Mac, macOS 10.13 or newer
+- Apple Silicon Macs should run it through Rosetta 2 (untested)
+
+### First start
+
+macOS blocks programs downloaded from the internet that are not signed by Apple. Unzip the download, open Terminal, type `xattr -dr com.apple.quarantine ` (with a space at the end), drag the unzipped folder into the Terminal window and press Enter. This is needed only once.
+
+### Playing music
+
+1. Put `.spc` files or an `.rsn` archive (a soundtrack set) into the vspcplay folder.
+2. Double-click `play-all.command`. `.rsn` archives are unpacked automatically, then all tracks play one after another.
+
+Keys: `N` / `P` next / previous track · `R` restart · `1`–`8` mute a channel · `0` all channels · `ESC` quit
+
+From Terminal: `./vspcplay --echo --interpolation music/*.spc` (`./vspcplay --help` lists all options). Always add `--echo` and `--interpolation`, otherwise the SNES reverb and sample smoothing are missing.
+
+### Building it yourself
+
+`macos/build-macos.sh` cross-compiles the program with [Zig](https://ziglang.org) on Linux or macOS and packages the release zip. It downloads the official SDL2 framework from [libsdl.org](https://github.com/libsdl-org/SDL/releases).
+
+### Licenses
+
+vspcplay contains code under the Snes9x license ([LICENSE-Snes9x.txt](LICENSE-Snes9x.txt), free for non-commercial use only) and code under the GNU GPL version 2 ([COPYING](COPYING)). SDL2 is under the zlib license. No warranty. Not affiliated with Nintendo.
+
+---
+
+<a id="deutsch"></a>
+
+## Deutsch
+
+vspcplay ist ein grafischer Player für SNES-Musikdateien (`.spc`). Er emuliert den Soundchip des Super Nintendo (SPC700 + DSP), dadurch klingt die Musik genau wie auf der echten Konsole, mit den Original-Instrumenten.
+
+Dieses Repository ist ein inoffizieller **macOS-Build** von [vspcplay von Raphael Assenat](https://github.com/raphnet/vspcplay). Der Programmcode ist unverändert; hinzugekommen sind nur ein macOS-Build-Skript, ein Startskript zum Doppelklicken und Lizenzdateien.
+
+### Download
+
+Die ZIP-Datei gibt es auf der Seite [Releases](../../releases). Sie enthält alles Nötige, auch die SDL2-Bibliothek (`SDL2.framework`).
+
+- Intel-Mac, macOS 10.13 oder neuer
+- Auf Macs mit Apple-Chip sollte es über Rosetta 2 laufen (nicht getestet)
+
+### Erster Start
+
+macOS blockiert aus dem Internet geladene Programme, die nicht von Apple signiert sind. Entpacke die ZIP-Datei, öffne das Terminal, tippe `xattr -dr com.apple.quarantine ` (mit Leerzeichen am Ende), zieh den entpackten Ordner ins Terminal-Fenster und drück Enter. Das ist nur einmal nötig.
+
+### Musik abspielen
+
+1. `.spc`-Dateien oder ein `.rsn`-Archiv (Soundtrack-Set) in den vspcplay-Ordner legen.
+2. `play-all.command` doppelklicken. `.rsn`-Archive werden automatisch entpackt, dann laufen alle Lieder nacheinander.
+
+Tasten: `N` / `P` nächstes / vorheriges Lied · `R` neu starten · `1`–`8` Kanal stumm · `0` alle Kanäle · `ESC` beenden
+
+Im Terminal: `./vspcplay --echo --interpolation musik/*.spc` (`./vspcplay --help` zeigt alle Optionen). Immer `--echo` und `--interpolation` angeben, sonst fehlen der SNES-Hall und die Sample-Glättung.
+
+### Selbst bauen
+
+`macos/build-macos.sh` kompiliert das Programm mit [Zig](https://ziglang.org) unter Linux oder macOS und packt die Release-ZIP. Es lädt dafür das offizielle SDL2-Framework von [libsdl.org](https://github.com/libsdl-org/SDL/releases).
+
+### Lizenzen
+
+vspcplay enthält Code unter der Snes9x-Lizenz ([LICENSE-Snes9x.txt](LICENSE-Snes9x.txt), nur für nicht-kommerzielle Nutzung frei) und Code unter der GNU GPL Version 2 ([COPYING](COPYING)). SDL2 steht unter der zlib-Lizenz. Keine Gewährleistung. Keine Verbindung zu Nintendo.
+
+---
+
+# Original README (upstream)
+
 
 ## Overview
 
