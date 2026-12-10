@@ -6,7 +6,7 @@
 
 vspcplay is a visual player for SNES music files (`.spc`). It emulates the Super Nintendo sound chip (SPC700 + DSP), so the music sounds exactly like on the real console, with the original instruments.
 
-This repository is an unofficial **macOS build** of [vspcplay by Raphael Assenat](https://github.com/raphnet/vspcplay). The program code is unchanged except for one small fix: files that are not SPC files (e.g. an `info.txt` from a soundtrack set) are now skipped instead of crashing the player. Added: a macOS build script, a double-click launcher and license files.
+This repository is an unofficial **macOS build** of [vspcplay by Raphael Assenat](https://github.com/raphnet/vspcplay). Changes to the program: it can now open folders and `.rsn` soundtrack archives directly (also "solid" RAR archives, via the built-in [dmc_unrar](https://github.com/DrMcCoy/dmc_unrar) decoder), and files that are not SPC files (e.g. an `info.txt`) are skipped instead of crashing the player. Added: a macOS build script, a double-click launcher and license files.
 
 ### Download
 
@@ -22,11 +22,11 @@ macOS blocks programs downloaded from the internet that are not signed by Apple.
 ### Playing music
 
 1. Put `.spc` files or an `.rsn` archive (a soundtrack set) into the vspcplay folder.
-2. Double-click `play-all.command`. `.rsn` archives are unpacked automatically, then all tracks play one after another.
+2. Double-click `play-all.command`. It plays all `.spc` files and `.rsn` archives in the folder, one track after another.
 
 Keys: `N` / `P` next / previous track · `R` restart · `1`–`8` mute a channel · `0` all channels · `ESC` quit
 
-From Terminal, just give the folder path: `./vspcplay --echo --interpolation music/*` plays every SPC file in the folder; other files (like an `info.txt`) are skipped. `./vspcplay --help` lists all options. Always add `--echo` and `--interpolation`, otherwise the SNES reverb and sample smoothing are missing.
+From Terminal, just give a folder or an archive: `./vspcplay --echo --interpolation music` (a folder), `music/*` or `soundtrack.rsn`. Files that are not SPC files are skipped. `./vspcplay --help` lists all options.
 
 ### Building it yourself
 
@@ -34,7 +34,7 @@ From Terminal, just give the folder path: `./vspcplay --echo --interpolation mus
 
 ### Licenses
 
-vspcplay contains code under the Snes9x license ([LICENSE-Snes9x.txt](LICENSE-Snes9x.txt), free for non-commercial use only) and code under the GNU GPL version 2 ([COPYING](COPYING)). SDL2 is under the zlib license. No warranty. Not affiliated with Nintendo.
+vspcplay contains code under the Snes9x license ([LICENSE-Snes9x.txt](LICENSE-Snes9x.txt), free for non-commercial use only) and code under the GNU GPL version 2 ([COPYING](COPYING)), including the dmc_unrar decoder (GPL-2.0-or-later). SDL2 is under the zlib license. No warranty. Not affiliated with Nintendo.
 
 ---
 
@@ -44,7 +44,7 @@ vspcplay contains code under the Snes9x license ([LICENSE-Snes9x.txt](LICENSE-Sn
 
 vspcplay ist ein grafischer Player für SNES-Musikdateien (`.spc`). Er emuliert den Soundchip des Super Nintendo (SPC700 + DSP), dadurch klingt die Musik genau wie auf der echten Konsole, mit den Original-Instrumenten.
 
-Dieses Repository ist ein inoffizieller **macOS-Build** von [vspcplay von Raphael Assenat](https://github.com/raphnet/vspcplay). Der Programmcode ist bis auf eine kleine Korrektur unverändert: Dateien, die keine SPC-Dateien sind (z. B. eine `info.txt` aus einem Soundtrack-Set), werden jetzt übersprungen, statt den Player abstürzen zu lassen. Hinzugekommen sind ein macOS-Build-Skript, ein Startskript zum Doppelklicken und Lizenzdateien.
+Dieses Repository ist ein inoffizieller **macOS-Build** von [vspcplay von Raphael Assenat](https://github.com/raphnet/vspcplay). Änderungen am Programm: Es kann jetzt Ordner und `.rsn`-Soundtrack-Archive direkt öffnen (auch „solid“-RAR-Archive, über den eingebauten Entpacker [dmc_unrar](https://github.com/DrMcCoy/dmc_unrar)), und Dateien, die keine SPC-Dateien sind (z. B. eine `info.txt`), werden übersprungen, statt den Player abstürzen zu lassen. Hinzugekommen sind ein macOS-Build-Skript, ein Startskript zum Doppelklicken und Lizenzdateien.
 
 ### Download
 
@@ -60,11 +60,11 @@ macOS blockiert aus dem Internet geladene Programme, die nicht von Apple signier
 ### Musik abspielen
 
 1. `.spc`-Dateien oder ein `.rsn`-Archiv (Soundtrack-Set) in den vspcplay-Ordner legen.
-2. `play-all.command` doppelklicken. `.rsn`-Archive werden automatisch entpackt, dann laufen alle Lieder nacheinander.
+2. `play-all.command` doppelklicken. Es spielt alle `.spc`-Dateien und `.rsn`-Archive im Ordner nacheinander ab.
 
 Tasten: `N` / `P` nächstes / vorheriges Lied · `R` neu starten · `1`–`8` Kanal stumm · `0` alle Kanäle · `ESC` beenden
 
-Im Terminal einfach den Ordnerpfad angeben: `./vspcplay --echo --interpolation musik/*` spielt alle SPC-Dateien im Ordner ab; andere Dateien (z. B. eine `info.txt`) werden übersprungen. `./vspcplay --help` zeigt alle Optionen. Immer `--echo` und `--interpolation` angeben, sonst fehlen der SNES-Hall und die Sample-Glättung.
+Im Terminal einfach einen Ordner oder ein Archiv angeben: `./vspcplay --echo --interpolation musik` (ein Ordner), `musik/*` oder `soundtrack.rsn`. Dateien, die keine SPC-Dateien sind, werden übersprungen. `./vspcplay --help` zeigt alle Optionen.
 
 ### Selbst bauen
 
@@ -72,7 +72,7 @@ Im Terminal einfach den Ordnerpfad angeben: `./vspcplay --echo --interpolation m
 
 ### Lizenzen
 
-vspcplay enthält Code unter der Snes9x-Lizenz ([LICENSE-Snes9x.txt](LICENSE-Snes9x.txt), nur für nicht-kommerzielle Nutzung frei) und Code unter der GNU GPL Version 2 ([COPYING](COPYING)). SDL2 steht unter der zlib-Lizenz. Keine Gewährleistung. Keine Verbindung zu Nintendo.
+vspcplay enthält Code unter der Snes9x-Lizenz ([LICENSE-Snes9x.txt](LICENSE-Snes9x.txt), nur für nicht-kommerzielle Nutzung frei) und Code unter der GNU GPL Version 2 ([COPYING](COPYING)), darunter den Entpacker dmc_unrar (GPL-2.0 oder neuer). SDL2 steht unter der zlib-Lizenz. Keine Gewährleistung. Keine Verbindung zu Nintendo.
 
 ---
 

@@ -30,7 +30,12 @@
 #include <fcntl.h>
 #include <math.h>
 #include <errno.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include <strings.h>
 #include "libspc.h"
+#define DMC_UNRAR_HEADER_FILE_ONLY
+#include "dmc_unrar.c"
 #include "id666.h"
 
 #include "spc_structs.h"
@@ -206,6 +211,7 @@ void my_audio_callback(void *userdata, Uint8 *stream, int len)
 static void printHelp(void)
 {
 	printf("Usage: ./vspcplay [options] files...\n");
+	printf("Files can be .spc files, folders or .rsn archives.\n");
 	printf("\n");
 	printf("Valid options:\n");
 	printf(" -h, --help             Print help\n");
@@ -318,6 +324,200 @@ static int is_spc_file(const char *filename)
 	return size >= 0x10180; /* header + 64KB RAM + DSP registers */
 }
 
+/* Playlist building: accepts SPC files, folders and .rsn/.rar archives. */
+static int g_playlist_cap = 0;
+static char *g_tmpdirs[64];
+static int g_num_tmpdirs = 0;
+
+static void playlist_add(const char *filename)
+{
+	if (g_cfg_num_files >= g_playlist_cap) {
+		g_playlist_cap = g_playlist_cap ? g_playlist_cap * 2 : 64;
+		g_cfg_playlist = realloc(g_cfg_playlist, g_playlist_cap * sizeof(char *));
+		if (!g_cfg_playlist) {
+			perror("realloc");
+			exit(1);
+		}
+	}
+	g_cfg_playlist[g_cfg_num_files++] = strdup(filename);
+}
+
+static int cmp_strings(const void *a, const void *b)
+{
+	return strcmp(*(char * const *)a, *(char * const *)b);
+}
+
+static int has_ext(const char *filename, const char *ext)
+{
+	size_t l = strlen(filename), e = strlen(ext);
+	return l > e && strcasecmp(filename + l - e, ext) == 0;
+}
+
+static void add_input(const char *path, int explicit_arg);
+
+/* Adds all SPC files of a folder (and its subfolders) in alphabetical order. */
+static void add_dir(const char *dirname, int depth)
+{
+	DIR *d;
+	struct dirent *de;
+	char **names = NULL;
+	int n = 0, cap = 0, i;
+
+	if (depth > 4) {
+		return;
+	}
+	d = opendir(dirname);
+	if (!d) {
+		perror(dirname);
+		return;
+	}
+	while ((de = readdir(d)) != NULL) {
+		char *full;
+		if (de->d_name[0] == '.') {
+			continue; /* ., .. and hidden files like .DS_Store */
+		}
+		full = malloc(strlen(dirname) + strlen(de->d_name) + 2);
+		sprintf(full, "%s/%s", dirname, de->d_name);
+		if (n >= cap) {
+			cap = cap ? cap * 2 : 64;
+			names = realloc(names, cap * sizeof(char *));
+		}
+		names[n++] = full;
+	}
+	closedir(d);
+
+	qsort(names, n, sizeof(char *), cmp_strings);
+	for (i = 0; i < n; i++) {
+		struct stat st;
+		if (stat(names[i], &st) == 0 && S_ISDIR(st.st_mode)) {
+			add_dir(names[i], depth + 1);
+		} else {
+			add_input(names[i], 0);
+		}
+		free(names[i]);
+	}
+	free(names);
+}
+
+#ifndef _WIN32
+static void cleanup_tmpdirs(void)
+{
+	int i;
+	char cmd[1100];
+
+	for (i = 0; i < g_num_tmpdirs; i++) {
+		/* the names come from mkdtemp(), no quoting issues */
+		snprintf(cmd, sizeof(cmd), "rm -rf '%s'", g_tmpdirs[i]);
+		if (system(cmd) != 0) {
+			fprintf(stderr, "Could not remove %s\n", g_tmpdirs[i]);
+		}
+	}
+}
+
+/* Unpacks an .rsn archive (a renamed RAR file, often "solid") into a
+ * temporary folder with the built-in dmc_unrar decoder, then adds the SPC
+ * files inside. */
+static void add_archive(const char *filename)
+{
+	char tmpl[] = "/tmp/vspcplay-XXXXXX";
+	char *dir;
+	dmc_unrar_archive archive;
+	dmc_unrar_return err;
+	dmc_unrar_size_t i, count;
+	int before = g_cfg_num_files;
+
+	if (g_num_tmpdirs >= (int)(sizeof(g_tmpdirs) / sizeof(g_tmpdirs[0]))) {
+		fprintf(stderr, "Skipping %s: too many archives\n", filename);
+		return;
+	}
+
+	if (dmc_unrar_archive_init(&archive) != DMC_UNRAR_OK) {
+		return;
+	}
+	err = dmc_unrar_archive_open_path(&archive, filename);
+	if (err != DMC_UNRAR_OK) {
+		fprintf(stderr, "Could not open %s: %s\n", filename, dmc_unrar_strerror(err));
+		dmc_unrar_archive_close(&archive);
+		return;
+	}
+
+	dir = mkdtemp(tmpl);
+	if (!dir) {
+		perror("mkdtemp");
+		dmc_unrar_archive_close(&archive);
+		return;
+	}
+	if (g_num_tmpdirs == 0) {
+		atexit(cleanup_tmpdirs);
+	}
+	g_tmpdirs[g_num_tmpdirs++] = strdup(dir);
+
+	printf("Unpacking %s\n", filename);
+	count = dmc_unrar_get_file_count(&archive);
+	for (i = 0; i < count; i++) {
+		char name[512], out[1100];
+		const char *base;
+
+		if (dmc_unrar_file_is_directory(&archive, i)) {
+			continue;
+		}
+		if (!dmc_unrar_get_filename(&archive, i, name, sizeof(name))) {
+			continue;
+		}
+		/* only keep the file name, never write outside the temp folder */
+		base = strrchr(name, '/');
+		base = base ? base + 1 : name;
+		if (strrchr(base, '\\')) {
+			base = strrchr(base, '\\') + 1;
+		}
+		if (!*base || base[0] == '.') {
+			continue;
+		}
+		snprintf(out, sizeof(out), "%s/%s", dir, base);
+		err = dmc_unrar_extract_file_to_path(&archive, i, out, NULL, true);
+		if (err != DMC_UNRAR_OK) {
+			fprintf(stderr, "Could not unpack %s from %s: %s\n", base, filename,
+					dmc_unrar_strerror(err));
+		}
+	}
+	dmc_unrar_archive_close(&archive);
+
+	add_dir(dir, 0);
+	if (g_cfg_num_files == before) {
+		fprintf(stderr, "No SPC files found in %s\n", filename);
+	}
+}
+#endif
+
+static void add_input(const char *path, int explicit_arg)
+{
+	struct stat st;
+
+	if (stat(path, &st) != 0) {
+		fprintf(stderr, "Skipping %s: %s\n", path, strerror(errno));
+		return;
+	}
+	if (S_ISDIR(st.st_mode)) {
+		add_dir(path, 0);
+		return;
+	}
+	if (has_ext(path, ".rsn") || has_ext(path, ".rar")) {
+#ifndef _WIN32
+		if (explicit_arg) {
+			add_archive(path);
+		}
+#else
+		fprintf(stderr, "Skipping %s: unpack the archive first\n", path);
+#endif
+		return;
+	}
+	if (is_spc_file(path)) {
+		playlist_add(path);
+	} else if (explicit_arg) {
+		fprintf(stderr, "Skipping %s: not an SPC file\n", path);
+	}
+}
+
 int parse_args(int argc, char **argv)
 {
 	int res;
@@ -415,18 +615,19 @@ int parse_args(int argc, char **argv)
 	g_cfg_num_files = argc-optind;
 	g_cfg_playlist = &argv[optind];
 
-	/* Skip files that are not SPC files (e.g. info.txt when using dir/*),
+	/* Expand the arguments: SPC files are taken as they are, folders are
+	 * searched for SPC files and .rsn/.rar archives are unpacked to a
+	 * temporary folder first. Other files (e.g. info.txt) are skipped,
 	 * they would otherwise crash the player. */
 	{
-		int n = 0;
-		for (i = 0; i < g_cfg_num_files; i++) {
-			if (is_spc_file(g_cfg_playlist[i])) {
-				g_cfg_playlist[n++] = g_cfg_playlist[i];
-			} else {
-				fprintf(stderr, "Skipping %s: not an SPC file\n", g_cfg_playlist[i]);
-			}
+		char **args = g_cfg_playlist;
+		int nargs = g_cfg_num_files;
+
+		g_cfg_playlist = NULL;
+		g_cfg_num_files = 0;
+		for (i = 0; i < nargs; i++) {
+			add_input(args[i], 1);
 		}
-		g_cfg_num_files = n;
 	}
 
 	return 0;
